@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>聖約翰急救【包紮及實習情境】測驗</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: #f0f4f8;
+      margin: 0;
+      padding: 20px;
+      color: #333;
+    }
+    .container {
+      max-width: 650px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 22px;
+      text-align: center;
+      color: #00509e;
+      margin-top: 0;
+      margin-bottom: 5px;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+    .quiz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #e6f0fa;
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-weight: bold;
+      color: #00509e;
+    }
+    .question {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .option-btn {
+      padding: 14px;
+      font-size: 16px;
+      text-align: left;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      background-color: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      line-height: 1.4;
+    }
+    .option-btn:hover {
+      background-color: #f0f7ff;
+      border-color: #007bff;
+    }
+    .option-btn.correct {
+      background-color: #d4edda !important;
+      border-color: #28a745 !important;
+      color: #155724;
+      font-weight: bold;
+    }
+    .option-btn.wrong {
+      background-color: #f8d7da !important;
+      border-color: #dc3545 !important;
+      color: #721c24;
+    }
+    .btn-next, .btn-restart {
+      display: block;
+      width: 100%;
+      padding: 14px;
+      margin-top: 25px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #fff;
+      background-color: #00509e;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .btn-next:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+    .result {
+      text-align: center;
+    }
+    .result h2 {
+      font-size: 26px;
+      color: #00509e;
+    }
+    .explanation {
+      margin-top: 15px;
+      padding: 15px;
+      background-color: #fff3cd;
+      border-left: 5px solid #ffc107;
+      border-radius: 4px;
+      font-size: 15px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🩹 聖約翰【包紮及實習情境】操練</h1>
+  <div class="subtitle">（專攻優先次序、傷者姿勢及懸掛配搭）</div>
+  
+  <div id="quiz-box">
+    <div class="quiz-header">
+      <div>題目：<span id="current-num">1</span> / <span id="total-num">15</span></div>
+      <div>得分：<span id="live-score">0</span></div>
+    </div>
+    <div class="question" id="question-text">載入題目中...</div>
+    <div class="options" id="options-container"></div>
+    <div class="explanation" id="explanation-box"></div>
+    <button class="btn-next" id="next-btn" disabled onclick="nextQuestion()">下一題</button>
+  </div>
+
+  <div id="result-box" class="result" style="display: none;">
+    <h2>操練完成！</h2>
+    <p style="font-size: 20px;">你的得分：<span id="score" style="font-weight: bold; color: #00509e;">0</span> / <span id="total-score">15</span></p>
+    <p id="pass-status" style="font-size: 18px; font-weight: bold;"></p>
+    <button class="btn-restart" onclick="startQuiz()">再抽 15 題重新操練</button>
+  </div>
+</div>
+
+<script>
+  const fullQuestionBank = [
+    { 
+      q: "處理「肋骨骨折」或「胸部陷傷」的傷者，應採取什麼姿勢？", 
+      options: ["半坐臥，側向傷處", "平躺臥，雙腿墊高", "半坐臥，側向健側", "站立或隨意坐"], 
+      answer: "半坐臥，側向傷處",
+      exp: "記憶點：胸部受傷一律「半坐臥 + 側向傷處」，方便健康的一邊肺部呼吸。" 
+    },
+    { 
+      q: "處理「胸部陷傷」或「肋骨骨折」，應使用哪種包紮法？", 
+      options: ["不用軟墊，大手掛 (不能加橫闊帶)", "包軟墊，大手掛 + 橫闊帶", "不用軟墊，三角手掛 + 橫闊帶", "包軟墊，小手掛"], 
+      answer: "不用軟墊，大手掛 (不能加橫闊帶)",
+      exp: "記憶點：胸部有事，絕對不能加橫闊帶（會阻礙呼吸），也不用軟墊。" 
+    },
+    { 
+      q: "處理「鎖骨骨折」，以下哪項包紮組合最正確？", 
+      options: ["不用軟墊，大手掛 (結避傷處) + 橫闊帶", "包軟墊，大手掛 + 橫闊帶", "三文治軟墊，三角手掛 + 橫闊帶", "不用軟墊，大手掛 (不加橫闊帶)"], 
+      answer: "不用軟墊，大手掛 (結避傷處) + 橫闊帶",
+      exp: "記憶點：鎖骨骨折不用軟墊，用大手掛加橫闊帶固定，但留意結要避開傷處。" 
+    },
+    { 
+      q: "處理「前臂或手腕骨折」，應如何包紮？", 
+      options: ["軟墊U傷處，大手掛 + 橫闊帶 (避壓傷處)", "三文治軟墊，三角手掛 + 橫闊帶", "不用軟墊，大手掛", "軟墊身邊，3條闊帶"], 
+      answer: "軟墊U傷處，大手掛 + 橫闊帶 (避壓傷處)",
+      exp: "記憶點：前臂/上臂/手腕骨折都是「軟墊U傷處 + 大手掛 + 橫闊帶」。" 
+    },
+    { 
+      q: "處理「手掌或手指骨折」，應使用哪種包紮組合？", 
+      options: ["三文治手掌，三角手掛 + 橫闊帶", "軟墊U傷處，大手掛 + 橫闊帶", "不用軟墊，小手掛", "軟墊墊底，大手掛 (不加橫闊帶)"], 
+      answer: "三文治手掌，三角手掛 + 橫闊帶",
+      exp: "記憶點：手指/手掌獨家配方「三文治軟墊 + 三角手掛」，做完記得問傷者有冇頭暈想嘔。" 
+    },
+    { 
+      q: "遇上「手肘不能屈曲」的骨折，傷者姿勢及包紮方法是？", 
+      options: ["躺臥，軟墊身邊，3闊帶 (手腕、傷上、傷下)", "坐姿，三文治手掌，三角手掛", "半坐臥，大手掛 + 橫闊帶", "躺臥，1窄3闊帶"], 
+      answer: "躺臥，軟墊身邊，3闊帶 (手腕、傷上、傷下)",
+      exp: "記憶點：手肘直直地屈唔到，必須躺臥，將手綁喺身體側邊，用3條闊帶固定。" 
+    },
+    { 
+      q: "處理「盆骨骨折」，需要用多少條繃帶固定？", 
+      options: ["軟墊兩腿間，1窄1闊 (8字、雙膝頭)", "軟墊兩腿間，1窄3闊", "軟墊圍膝，螺旋形固定", "軟墊身邊，3闊帶"], 
+      answer: "軟墊兩腿間，1窄1闊 (8字、雙膝頭)",
+      exp: "記憶點：盆骨骨折只需固定雙腳不亂動，所以用「1條窄帶(8字腳眼) + 1條闊帶(雙膝)」。" 
+    },
+    { 
+      q: "處理「大腿或小腿骨折」，需要用多少條繃帶固定？", 
+      options: ["軟墊兩腿間，1窄3闊 (8字、雙膝、傷上、傷下)", "軟墊兩腿間，1窄1闊", "軟墊U傷處，大手掛 + 橫闊帶", "膝下小枕，螺旋形固定"], 
+      answer: "軟墊兩腿間，1窄3闊 (8字、雙膝、傷上、傷下)",
+      exp: "記憶點：大細腿骨折都需要重度固定，所以用「1條窄帶(8字腳眼) + 3條闊帶(雙膝、傷上、傷下)」。" 
+    },
+    { 
+      q: "處理「膝部骨折」，應如何包紮？", 
+      options: ["膝下小枕、軟墊圍膝，螺旋形固定", "軟墊兩腿間，1窄3闊", "軟墊圍腳眼，8字形固定", "三文治軟墊，三角手掛"], 
+      answer: "膝下小枕、軟墊圍膝，螺旋形固定",
+      exp: "記憶點：膝頭骨折用「螺旋形固定」，並且要在膝下放小枕頭承托。" 
+    },
+    { 
+      q: "處理「足踝扭傷」，應如何包紮？", 
+      options: ["軟墊圍腳眼，8字形固定 (RICE)", "膝下小枕，螺旋形固定", "軟墊兩腿間，1窄1闊", "軟墊身邊，3闊帶"], 
+      answer: "軟墊圍腳眼，8字形固定 (RICE)",
+      exp: "記憶點：拗柴（足踝扭傷）標準做法：軟墊圍腳眼，做 8字形固定。" 
+    },
+    { 
+      q: "情境題：司機右胸撞向方向盤，呼吸困難，左膝同時被玻璃割傷出血。首要處理什麼？", 
+      options: ["優先處理右胸部陷傷 (威脅呼吸生命)", "優先處理左膝出血", "兩者同時處理", "先處理玻璃碎"], 
+      answer: "優先處理右胸部陷傷 (威脅呼吸生命)",
+      exp: "記憶點：雖然平時「先救出血」，但胸部受傷影響呼吸，絕對優先處理胸部！" 
+    },
+    { 
+      q: "情境題：守門員救球跌倒，左手中指骨折，前額擦傷輕微出血。首要處理什麼？", 
+      options: ["優先處理前額出血", "優先處理左手中指骨折", "先檢查脊椎", "先抬高雙腳"], 
+      answer: "優先處理前額出血",
+      exp: "記憶點：除胸部受傷外，一般情況（即使是輕微出血）都是「先處理出血，後處理骨折」。" 
+    },
+    { 
+      q: "情境題：乘客拋出車外，左盆骨劇痛不能坐立，右前臂大量出血。傷者應採取什麼姿勢？", 
+      options: ["躺臥", "半坐臥", "正常坐姿", "復原臥姿"], 
+      answer: "躺臥",
+      exp: "記憶點：盆骨骨折、大腿/小腿骨折、手肘不能屈曲，這4種情況一律必須「躺臥」。" 
+    },
+    { 
+      q: "大腿或小腿骨折，在雙腿間打結時，結應該打在哪一側？", 
+      options: ["健側 (沒有受傷的一側)", "患側 (受傷的一側)", "正中間", "腳底"], 
+      answer: "健側 (沒有受傷的一側)",
+      exp: "記憶點：所有下肢骨折打結，都要在健康那條腿（健側）打結，避免壓痛傷處。" 
+    },
+    { 
+      q: "情境題：運動員跨欄跌倒，左膝腫脹有刺痛不能屈曲，右手掌大量出血。首要處理什麼？", 
+      options: ["優先處理左膝骨折", "優先處理右手掌出血", "先處理右腳", "讓傷者站立"], 
+      answer: "優先處理左膝骨折",
+      exp: "記憶點：特例！因為左膝是大骨折且劇烈疼痛無法屈曲，這裡需優先處理大關節骨折，才處理手掌出血。" 
+    }
+  ];
+
+  const QUIZ_LENGTH = 15;
+  let currentQuestions = [];
+  let currentIndex = 0;
+  let score = 0;
+
+  function shuffle(array) {
+    let arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function startQuiz() {
+    currentIndex = 0;
+    score = 0;
+    document.getElementById("live-score").innerText = score;
+    
+    let shuffledBank = shuffle(fullQuestionBank);
+    currentQuestions = shuffledBank.slice(0, Math.min(QUIZ_LENGTH, shuffledBank.length));
+
+    currentQuestions = currentQuestions.map(item => {
+      return {
+        q: item.q,
+        answer: item.answer,
+        exp: item.exp,
+        shuffledOptions: shuffle(item.options)
+      };
+    });
+
+    document.getElementById("total-num").innerText = currentQuestions.length;
+    document.getElementById("total-score").innerText = currentQuestions.length;
+    document.getElementById("quiz-box").style.display = "block";
+    document.getElementById("result-box").style.display = "none";
+
+    showQuestion();
+  }
+
+  function showQuestion() {
+    const nextBtn = document.getElementById("next-btn");
+    nextBtn.disabled = true;
+    document.getElementById("explanation-box").style.display = "none";
+
+    const qData = currentQuestions[currentIndex];
+    document.getElementById("current-num").innerText = currentIndex + 1;
+    document.getElementById("question-text").innerText = qData.q;
+
+    const optionsContainer = document.getElementById("options-container");
+    optionsContainer.innerHTML = "";
+
+    qData.shuffledOptions.forEach(optText => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerText = optText;
+      btn.onclick = () => selectOption(btn, optText, qData.answer, qData.exp);
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function selectOption(selectedBtn, selectedOpt, correctOpt, expText) {
+    const allBtns = document.querySelectorAll(".option-btn");
+    allBtns.forEach(btn => btn.disabled = true);
+
+    if (selectedOpt === correctOpt) {
+      selectedBtn.classList.add("correct");
+      score++;
+      document.getElementById("live-score").innerText = score;
+    } else {
+      selectedBtn.classList.add("wrong");
+      allBtns.forEach(btn => {
+        if (btn.innerText === correctOpt) {
+          btn.classList.add("correct");
+        }
+      });
+    }
+
+    const expBox = document.getElementById("explanation-box");
+    expBox.innerText = expText;
+    expBox.style.display = "block";
+
+    document.getElementById("next-btn").disabled = false;
+  }
+
+  function nextQuestion() {
+    currentIndex++;
+    if (currentIndex < currentQuestions.length) {
+      showQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("quiz-box").style.display = "none";
+    document.getElementById("result-box").style.display = "block";
+    document.getElementById("score").innerText = score;
+
+    const passStatus = document.getElementById("pass-status");
+    if (score >= 12) {
+      passStatus.innerText = "🎉 滿分/極佳！你已經記熟所有重點！";
+      passStatus.style.color = "#28a745";
+    } else if (score >= 8) {
+      passStatus.innerText = "👍 唔錯！記住睇返答錯題目嘅「記憶點」。";
+      passStatus.style.color = "#d97706";
+    } else {
+      passStatus.innerText = "💪 需要再熟習一下啲規律，唔好灰心！";
+      passStatus.style.color = "#dc3545";
+    }
+  }
+
+  window.onload = startQuiz;
+</script>
+
+</body>
+</html>
